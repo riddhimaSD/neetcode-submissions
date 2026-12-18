@@ -1,0 +1,52 @@
+class Solution {
+    public List<Boolean> checkIfPrerequisite(int n, int[][] pre, int[][] queries) {
+        int[] indegree = new int[n];
+
+        List<List<Integer>> adj = new ArrayList<>();
+        for(int i = 0;i<n;i++){
+            adj.add(new ArrayList<>());
+        }
+
+        for(int i = 0;i<pre.length;i++){
+            indegree[pre[i][1]]++;
+            adj.get(pre[i][0]).add(pre[i][1]);
+        }
+
+        Queue<Integer> q = new LinkedList<>();
+        for(int i = 0;i<n;i++){
+            if(indegree[i]==0) {
+                q.offer(i);
+            }
+        }
+
+        List<Set<Integer>> preq = new LinkedList<>();
+        for(int i = 0;i<n;i++){
+            preq.add(new HashSet<>());
+        }
+
+        while(!q.isEmpty()){
+            int node = q.poll();
+
+            for(Integer num:adj.get(node)){
+                indegree[num]--;
+                preq.get(num).add(node);
+                preq.get(num).addAll(preq.get(node));
+                if(indegree[num]==0){
+                    
+                    q.offer(num);
+                } 
+            }
+        }
+        List<Boolean> ans = new ArrayList<>();
+
+        for(int i = 0;i<queries.length;i++){
+            int u = queries[i][0];
+            int v = queries[i][1];
+
+            if(preq.get(v).contains(u)) ans.add(true);
+            else ans.add(false);
+        }
+
+        return ans;
+    }
+}
